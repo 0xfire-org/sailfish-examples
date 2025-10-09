@@ -14,8 +14,6 @@ pids
 *.seed
 *.pid.lock
 
-# Directory for compiled output
-dist/
 
 # TypeScript cache
 *.tsbuildinfo

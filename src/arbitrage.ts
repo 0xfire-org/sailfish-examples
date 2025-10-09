@@ -6,12 +6,26 @@ export interface TokenPoolsPriceMap {
   [baseTokenAddress: string]: Record<string, number>;
 }
 
+export interface ArbOpportunity {
+  poolA: string;
+  poolB: string;
+  spread: number;
+  spreadPct: number;
+}
 
 export class ArbWatcher {
   private tokenPoolsPriceMap: TokenPoolsPriceMap = {};
   private sailfish: Sailfish;
+  private arbCallback: (arb: ArbOpportunity) => void;
+  private logErrors: boolean;
+  private MAX_PARALLEL_REQUESTS: number = 10;
+  private parallelRequests: number = 0;
 
-  constructor() {
+  constructor(
+    minSpread: number = 0.01,
+    arbCallback: (arb: ArbOpportunity) => void,
+    logErrors: boolean = true
+  ) {
     const callbacks: SailfishCallbacks = {
       onMessage: (message: SailfishMessage) => { },
       onTradeRaw: (tradeRaw: TradeRaw) => this.onTradeRaw(tradeRaw),
@@ -22,6 +36,10 @@ export class ArbWatcher {
       onTrade: (trade: Trade) => this.onTrade(trade),
 
     }
+
+    this.arbCallback = arbCallback;
+    this.logErrors = logErrors;
+
     this.sailfish = new Sailfish(
       callbacks,
       {} as Filter,
@@ -33,9 +51,16 @@ export class ArbWatcher {
     if (poolInfo !== null) {
       return poolInfo.base_token.address;
     } else {
+      if (this.parallelRequests >= this.MAX_PARALLEL_REQUESTS) {
+        return null;
+      }
+      this.parallelRequests++;
       let poolInfo = await this.sailfish.fetchPoolInfo(poolAddress);
+      this.parallelRequests--;
       if (poolInfo instanceof Error) {
-        console.error(`Error fetching pool info for: ${poolAddress} err: ${poolInfo}`);
+        if (this.logErrors) {
+          console.error(`Error fetching pool info for: ${poolAddress} err: ${poolInfo}`);
+        }
         return null;
       } else {
         this.sailfish.insertPoolInfo(poolInfo);
@@ -51,7 +76,6 @@ export class ArbWatcher {
     ) {
       return;
     }
-    // console.debug(`Trade raw: ${tradeRaw.pool_address} type: ${tradeRaw.pool_type}`);
     if (tradeRaw.pool_type == PoolType.PumpFunAmm || tradeRaw.pool_type == PoolType.RadiumLaunchpad) return;
     await this.getBaseTokenAddress(tradeRaw.pool_address);
   }
@@ -63,13 +87,11 @@ export class ArbWatcher {
     ) {
       return;
     }
-    // console.debug(`Pool init: ${poolInit.pool_address} type: ${poolInit.pool_type}`);
     if (poolInit.pool_type == PoolType.PumpFunAmm || poolInit.pool_type == PoolType.RadiumLaunchpad) return;
     await this.getBaseTokenAddress(poolInit.pool_address);
   }
 
   public onTrade(trade: Trade) {
-    // console.debug(`Trade: ${trade.pool_address} price: ${trade.price}`);
     let key = `${trade.base_token_address}-${trade.quote_token_address}`;
     if (this.tokenPoolsPriceMap[key]) {
       this.tokenPoolsPriceMap[key][trade.pool_address] = parseFloat(trade.price)
@@ -100,9 +122,13 @@ export class ArbWatcher {
 
         if (spread > 1) {
           console.info(`Arbitrage opportunity: ${poolA} -> ${poolB} | Spread: ${spread.toFixed(6)} (${spreadPct.toFixed(4)}%) | priceA: ${priceA} | priceB: ${priceB}`);
-        } else {
-          // console.info(`No arbitrage: ${poolA} -> ${poolB} | Spread: ${spread.toFixed(6)}`);
-        }
+          this.arbCallback({
+            poolA,
+            poolB,
+            spread,
+            spreadPct,
+          });
+        } else { }
       }
     }
   }

@@ -1,21 +1,34 @@
 {
   "name": "sailfish-examples",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "dev": "ts-node src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js"
+    "build": "tsup --cjsInterop",
+    "prepare": "npm run build",
+    "clean": "rm -rf dist",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "0xfire.com",
   "license": "ISC",
   "description": "",
   "devDependencies": {
     "@types/node": "^24.6.2",
-    "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "sailfish-sdk": "github:0xfire-org/sailfish-sdk#v1.0.1"
+    "sailfish-sdk": "github:0xfire-org/sailfish-sdk#v1.0.1",
+    "ts-node": "^10.9.2",
+    "tsup": "^8.5.0"
   }
 }
