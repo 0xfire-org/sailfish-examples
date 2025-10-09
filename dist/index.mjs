@@ -1,7 +1,7 @@
 // src/arbitrage.ts
 import { PoolType, Sailfish, DEFAULT_QUOTE_TOKEN_ADDRESSES } from "sailfish-sdk";
 var ArbWatcher = class {
-  constructor(minSpread = 0.01, arbCallback, logErrors = true) {
+  constructor(arbCallback, logErrors = true) {
     this.tokenPoolsPriceMap = {};
     this.MAX_PARALLEL_REQUESTS = 10;
     this.parallelRequests = 0;

@@ -27,7 +27,7 @@ module.exports = __toCommonJS(index_exports);
 // src/arbitrage.ts
 var import_sailfish_sdk = require("sailfish-sdk");
 var ArbWatcher = class {
-  constructor(minSpread = 0.01, arbCallback, logErrors = true) {
+  constructor(arbCallback, logErrors = true) {
     this.tokenPoolsPriceMap = {};
     this.MAX_PARALLEL_REQUESTS = 10;
     this.parallelRequests = 0;

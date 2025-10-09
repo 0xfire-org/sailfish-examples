@@ -16,7 +16,7 @@ declare class ArbWatcher {
     private logErrors;
     private MAX_PARALLEL_REQUESTS;
     private parallelRequests;
-    constructor(minSpread: number | undefined, arbCallback: (arb: ArbOpportunity) => void, logErrors?: boolean);
+    constructor(arbCallback: (arb: ArbOpportunity) => void, logErrors?: boolean);
     getBaseTokenAddress(poolAddress: string): Promise<string | null>;
     onTradeRaw(tradeRaw: TradeRaw): Promise<void>;
     onPoolInit(poolInit: PoolInit): Promise<void>;
