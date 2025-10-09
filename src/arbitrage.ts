@@ -22,7 +22,6 @@ export class ArbWatcher {
   private parallelRequests: number = 0;
 
   constructor(
-    minSpread: number = 0.01,
     arbCallback: (arb: ArbOpportunity) => void,
     logErrors: boolean = true
   ) {

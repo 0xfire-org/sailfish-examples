@@ -1,3 +1,5 @@
 import { ArbWatcher } from "../src/arbitrage";
 
-const arbWatcher = new ArbWatcher();
+const arbWatcher = new ArbWatcher(
+  (arb) => { }
+);
