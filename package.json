@@ -27,7 +27,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "sailfish-sdk": "github:0xfire-org/sailfish-sdk#v1.0.1",
+    "sailfish-sdk": "github:0xfire-org/sailfish-sdk",
     "ts-node": "^10.9.2",
     "tsup": "^8.5.0"
   }
